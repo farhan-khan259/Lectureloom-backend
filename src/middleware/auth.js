@@ -18,6 +18,10 @@ export function admin(req, res, next) {
   if (req.user.role !== 'admin') return next(new ApiError(403, 'Administrator access required.'));
   next();
 }
+export function student(req, res, next) {
+  if (req.user.role !== 'student') return next(new ApiError(403, 'Student workspace access required.'));
+  next();
+}
 export function originGuard(req, res, next) {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin && req.headers.origin !== config.frontend) return next(new ApiError(403, 'Request origin is not allowed.'));
   next();

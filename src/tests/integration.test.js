@@ -334,6 +334,21 @@ describe.sequential('Persistent student workflow and authorization', () => {
       role: 'admin'
     });
     expect((await alice.get('/api/admin')).status).toBe(200);
+    const adminSession = request.agent(app);
+    expect((await adminSession.post('/api/auth/admin-login').send({
+      email: 'alice@example.test',
+      password: 'safe-password-2026'
+    })).status).toBe(200);
+    expect((await adminSession.get('/api/admin')).status).toBe(200);
+    expect((await adminSession.get('/api/courses')).status).toBe(403);
+    expect((await request(app).post('/api/auth/admin-login').send({
+      email: 'bob@example.test',
+      password: 'safe-password-2026'
+    })).status).toBe(403);
+    expect((await request(app).post('/api/auth/login').send({
+      email: 'alice@example.test',
+      password: 'safe-password-2026'
+    })).status).toBe(403);
     const bobUser = await models.User.findOne({
       email: 'bob@example.test'
     });
@@ -341,6 +356,11 @@ describe.sequential('Persistent student workflow and authorization', () => {
       disabled: true
     })).status).toBe(200);
     expect((await bob.get('/api/auth/me')).status).toBe(401);
+    await models.User.updateOne({
+      email: 'alice@example.test'
+    }, {
+      role: 'student'
+    });
   });
   it('deletes course dependencies and revokes the session on logout', async () => {
     expect((await alice.delete(`/api/courses/${course._id}`)).status).toBe(200);

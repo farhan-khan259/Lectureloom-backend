@@ -18,7 +18,18 @@ export async function login(req, res) {
     email,
     password: z.string().max(72)
   }).parse(req.body);
-  res.json(service.session(res, await service.login(data.email, data.password)));
+  const user = await service.login(data.email, data.password);
+  if (user.role === 'admin') throw new ApiError(403, 'Use the administrator sign-in page.');
+  res.json(service.session(res, user));
+}
+export async function adminLogin(req, res) {
+  const data = z.object({
+    email,
+    password: z.string().max(72)
+  }).parse(req.body);
+  const user = await service.login(data.email, data.password);
+  if (user.role !== 'admin') throw new ApiError(403, 'Administrator access required.');
+  res.json(service.session(res, user));
 }
 export async function logout(req, res) {
   req.user.tokenVersion++;
