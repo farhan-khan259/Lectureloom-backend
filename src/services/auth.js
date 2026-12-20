@@ -11,6 +11,8 @@ export const publicUser = u => {
     resetHash,
     resetExpires,
     tokenVersion,
+    profileImageData,
+    profileImageMime,
     ...safe
   } = u.toObject();
   return safe;

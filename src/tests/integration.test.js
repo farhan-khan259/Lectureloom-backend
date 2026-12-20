@@ -62,6 +62,34 @@ describe.sequential('Persistent student workflow and authorization', () => {
       name: 'Bad'
     })).status).toBe(403);
   });
+  it('stores profile pictures per account and serves them only to that account', async () => {
+    const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a9sAAAAASUVORK5CYII=', 'base64');
+    const invalid = await alice.post('/api/auth/me/profile-image').attach('profileImage', Buffer.from('<svg></svg>'), {
+      filename: 'avatar.png',
+      contentType: 'image/png'
+    });
+    expect(invalid.status).toBe(400);
+    const uploaded = await alice.post('/api/auth/me/profile-image').attach('profileImage', image, {
+      filename: 'avatar.png',
+      contentType: 'image/png'
+    });
+    expect(uploaded.status).toBe(200);
+    expect(uploaded.body.profileImage).toBe('/api/auth/me/profile-image');
+    expect(uploaded.body.profileImageData).toBeUndefined();
+    const stored = await models.User.findOne({
+      email: 'alice@example.test'
+    }).select('+profileImageData +profileImageMime');
+    expect(Buffer.from(stored.profileImageData).equals(image)).toBe(true);
+    expect(stored.profileImageMime).toBe('image/png');
+    const fetched = await alice.get('/api/auth/me/profile-image');
+    expect(fetched.status).toBe(200);
+    expect(fetched.headers['content-type']).toMatch(/^image\/png/);
+    expect((await bob.get('/api/auth/me/profile-image')).status).toBe(404);
+    const removed = await alice.delete('/api/auth/me/profile-image');
+    expect(removed.status).toBe(200);
+    expect(removed.body.profileImage).toBe('');
+    expect((await alice.get('/api/auth/me/profile-image')).status).toBe(404);
+  });
   it('explains when password-reset email is not configured', async () => {
     const smtpHost = process.env.SMTP_HOST;
     process.env.SMTP_HOST = '';

@@ -49,6 +49,15 @@ export const User = make('User', {
     default: false
   },
   profileImage: String,
+  profileImageData: {
+    type: Buffer,
+    select: false
+  },
+  profileImageMime: {
+    type: String,
+    enum: ['image/jpeg', 'image/png', 'image/webp'],
+    select: false
+  },
   preferences: {
     language: {
       type: String,

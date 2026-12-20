@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import * as service from '../services/auth.js';
+import { inspectProfileImage } from '../services/storage.js';
 import { ApiError } from '../utils/errors.js';
 const email = z.email().max(254).transform(x => x.toLowerCase());
 const password = z.string().min(10, 'Use at least 10 characters.').max(72);
@@ -35,7 +36,6 @@ export async function update(req, res) {
   const data = z.object({
     fullName: z.string().trim().min(2).max(100).optional(),
     email: email.optional(),
-    profileImage: z.union([z.literal(''), z.string().url().max(1000).refine(x => x.startsWith('https://'))]).optional(),
     onboarding: z.boolean().optional(),
     preferences: z.object({
       language: z.string().regex(/^(auto|[a-z]{2,3})$/),
@@ -46,6 +46,33 @@ export async function update(req, res) {
   Object.assign(req.user, data);
   await req.user.save();
   res.json(service.publicUser(req.user));
+}
+export async function uploadProfileImage(req, res) {
+  const image = await inspectProfileImage(req.file);
+  req.user.profileImageData = image.data;
+  req.user.profileImageMime = image.mime;
+  req.user.profileImage = '/api/auth/me/profile-image';
+  await req.user.save();
+  res.json(service.publicUser(req.user));
+}
+export async function profileImage(req, res) {
+  const user = await req.user.constructor.findById(req.user.id).select('+profileImageData +profileImageMime');
+  if (!user?.profileImageData || !user.profileImageMime) throw new ApiError(404, 'No profile picture is set.');
+  res.type(user.profileImageMime).set('Cache-Control', 'private, no-store').send(user.profileImageData);
+}
+export async function removeProfileImage(req, res) {
+  const user = await req.user.constructor.findByIdAndUpdate(req.user.id, {
+    $set: {
+      profileImage: ''
+    },
+    $unset: {
+      profileImageData: 1,
+      profileImageMime: 1
+    }
+  }, {
+    new: true
+  });
+  res.json(service.publicUser(user));
 }
 export async function changePassword(req, res) {
   const data = z.object({
