@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+.local-data/
+.runtime/
+uploads/*
+!uploads/.gitkeep
+.DS_Store
