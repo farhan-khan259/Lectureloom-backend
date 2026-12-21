@@ -9,7 +9,8 @@
     "worker": "node src/jobs/worker.js",
     "test": "vitest run",
     "seed": "node src/seed.js",
-    "create-admin": "node src/create-admin.js --bootstrap"
+    "create-admin": "node src/create-admin.js --bootstrap",
+    "migrate:transcript-index": "node src/migrate-transcript-text-index.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

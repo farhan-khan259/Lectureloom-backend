@@ -158,6 +158,9 @@ export const Transcript = make('Transcript', {
   metadata: Schema.Types.Mixed
 }, [[{
   text: 'text'
+}, {
+  default_language: 'none',
+  language_override: 'searchLanguage'
 }]]);
 export const GeneratedNotes = make('GeneratedNotes', {
   user: ref('User'),

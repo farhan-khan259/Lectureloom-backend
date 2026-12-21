@@ -162,6 +162,23 @@ describe.sequential('Persistent student workflow and authorization', () => {
     expect((await bob.get(`/api/lectures/${lecture._id}/media`)).status).toBe(404);
     expect((await alice.get(`/api/lectures/${lecture._id}/media`).set('Range', 'bytes=0-43')).status).toBe(206);
   });
+  it('stores transcripts whose detected language is unsupported by Mongo text stemming', async () => {
+    const user = await models.User.findOne({
+      email: 'alice@example.test'
+    });
+    const transcript = await models.Transcript.create({
+      user: user.id,
+      lecture: lecture._id,
+      language: 'hi',
+      text: 'Example transcript with a detected Hindi language.',
+      segments: [{
+        start: 0,
+        end: 1,
+        text: 'Example transcript with a detected Hindi language.'
+      }]
+    });
+    expect(transcript.language).toBe('hi');
+  });
   it('cancels and retries durable jobs', async () => {
     expect((await alice.post(`/api/lectures/${lecture._id}/cancel`)).body.status).toBe('cancelled');
     expect((await alice.post(`/api/lectures/${lecture._id}/retry`)).status).toBe(202);
