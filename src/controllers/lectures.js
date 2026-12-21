@@ -55,7 +55,10 @@ export async function media(req, res, next) {
   res.type(lecture.file.mime);
   res.set('Cache-Control', 'private, no-store');
   res.sendFile(storage.resolve(lecture.file.name), e => {
-    if (e) next(e);
+    // Seeking or leaving the workspace legitimately closes a streamed media
+    // response. Do not surface that expected client disconnect as a server
+    // error, while retaining real pre-header file delivery failures.
+    if (e && !res.headersSent && !req.destroyed && e.code !== 'ECONNABORTED') next(e);
   });
 }
 export async function status(req, res) {

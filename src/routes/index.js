@@ -8,6 +8,10 @@ import * as courses from '../controllers/courses.js';
 import * as lectures from '../controllers/lectures.js';
 import * as study from '../controllers/study.js';
 import * as system from '../controllers/admin.js';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+
 export const router = Router();
 router.param('id', (req, res, next, value) => {
   try {
