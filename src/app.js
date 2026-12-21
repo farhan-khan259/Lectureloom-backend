@@ -10,9 +10,12 @@ import { router } from './routes/index.js';
 import { originGuard } from './middleware/auth.js';
 export const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', config.trustProxy);
 app.use(helmet());
 app.use(cors({
-  origin: config.frontend,
+  origin(origin, callback) {
+    callback(null, !origin || config.frontendOrigins.includes(origin));
+  },
   credentials: true
 }));
 app.use(originGuard);

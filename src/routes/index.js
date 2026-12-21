@@ -50,6 +50,7 @@ router.get('/lectures/:id/status', lectures.status);
 router.post('/lectures/:id/retry', lectures.retry);
 router.post('/lectures/:id/cancel', lectures.cancel);
 router.get('/lectures/:id/transcript', lectures.transcript);
+router.get('/lectures/:id/transcript/download', lectures.downloadTranscript);
 router.get('/lectures/:id/notes', lectures.notes);
 router.post('/lectures/:id/notes/regenerate', lectures.regenerateNotes);
 router.get('/lectures/:id/quiz', lectures.quiz);

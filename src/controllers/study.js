@@ -1,9 +1,13 @@
 import { z } from 'zod';
-import { Quiz, QuizAttempt, Flashcard, Course } from '../models/index.js';
+import { Quiz, QuizAttempt, Flashcard, Course, Lecture } from '../models/index.js';
 import * as service from '../services/learning.js';
 export async function quizzes(req, res) {
+  // Regeneration supersedes the active quiz. Historical quiz documents remain
+  // available through their attempts, but are not presented as current work.
+  const quizIds = await Lecture.find({ user: req.user._id, quiz: { $ne: null } }).distinct('quiz');
   const quizzes = await Quiz.find({
-    user: req.user._id
+    user: req.user._id,
+    _id: { $in: quizIds }
   }).populate('lecture', 'title').sort({
     createdAt: -1
   });

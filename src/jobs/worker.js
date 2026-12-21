@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { config, validateConfig } from '../config.js';
-import { Lecture, Transcript, GeneratedNotes, Quiz, Flashcard, ProcessingJob } from '../models/index.js';
+import { Lecture, Transcript, GeneratedNotes, Quiz, QuizAttempt, Flashcard, ProcessingJob } from '../models/index.js';
 import { aiRequest } from '../services/ai.js';
 export async function runJob(job) {
   const token = job.leaseToken;
@@ -140,6 +140,14 @@ export async function runJob(job) {
       }, {
         quiz: quiz._id
       });
+      const previousQuiz = lecture.quiz;
+      // Preserve a quiz that backs a recorded attempt; otherwise remove the
+      // superseded answer key instead of allowing unbounded accumulation.
+      if (previousQuiz && String(previousQuiz) !== String(quiz._id) && !(await QuizAttempt.exists({ quiz: previousQuiz }))) {
+        await Quiz.deleteOne({
+          _id: previousQuiz
+        });
+      }
     }
     if (job.kind === 'all') {
       const {

@@ -95,6 +95,21 @@ export async function transcript(req, res) {
     lecture: req.params.id
   })));
 }
+export async function downloadTranscript(req, res) {
+  const lecture = await owned(Lecture, req.params.id, req.user);
+  const transcript = must(await Transcript.findOne({
+    lecture: lecture.id
+  }));
+  const name = (lecture.title || 'lecture').replace(/[^a-z0-9._-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 100) || 'lecture';
+  const body = transcript.segments.map(segment => `[${formatTimestamp(segment.start)}] ${segment.text}`).join('\n');
+  res.type('text/plain; charset=utf-8');
+  res.attachment(`${name}-transcript.txt`);
+  res.send(body + (body ? '\n' : ''));
+}
+function formatTimestamp(seconds) {
+  const value = Math.max(0, Math.floor(Number(seconds) || 0));
+  return `${String(Math.floor(value / 3600)).padStart(2, '0')}:${String(Math.floor(value % 3600 / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+}
 export async function notes(req, res) {
   await owned(Lecture, req.params.id, req.user);
   res.json(await GeneratedNotes.findOne({

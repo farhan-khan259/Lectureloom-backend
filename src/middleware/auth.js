@@ -23,6 +23,6 @@ export function student(req, res, next) {
   next();
 }
 export function originGuard(req, res, next) {
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin && req.headers.origin !== config.frontend) return next(new ApiError(403, 'Request origin is not allowed.'));
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin && !config.frontendOrigins.includes(req.headers.origin)) return next(new ApiError(403, 'Request origin is not allowed.'));
   next();
 }

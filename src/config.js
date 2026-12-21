@@ -7,7 +7,12 @@ export const config = {
   secret: process.env.JWT_SECRET,
   tokenAge: process.env.JWT_EXPIRES_IN || '7d',
   frontend: process.env.FRONTEND_URL || 'http://localhost:5173',
+  // Comma-separated origins are explicit; credentials are never allowed from
+  // an arbitrary browser origin.
+  frontendOrigins: (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(value => value.trim()).filter(Boolean),
   production: process.env.NODE_ENV === 'production',
+  // Enable only behind the known single reverse proxy used by Compose.
+  trustProxy: process.env.TRUST_PROXY === '1' ? 1 : false,
   uploads: path.resolve(process.env.UPLOAD_DIR || './uploads'),
   maxUpload: Number(process.env.MAX_UPLOAD_SIZE || 524288000),
   ai: process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000',

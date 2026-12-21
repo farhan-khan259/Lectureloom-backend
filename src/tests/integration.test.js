@@ -179,6 +179,13 @@ describe.sequential('Persistent student workflow and authorization', () => {
     });
     expect(transcript.language).toBe('hi');
   });
+  it('downloads a timestamped transcript only for its owner', async () => {
+    const downloaded = await alice.get(`/api/lectures/${lecture._id}/transcript/download`);
+    expect(downloaded.status).toBe(200);
+    expect(downloaded.headers['content-disposition']).toMatch(/attachment; filename=.*transcript\.txt/);
+    expect(downloaded.text).toContain('[00:00:00] Example transcript');
+    expect((await bob.get(`/api/lectures/${lecture._id}/transcript/download`)).status).toBe(404);
+  });
   it('cancels and retries durable jobs', async () => {
     expect((await alice.post(`/api/lectures/${lecture._id}/cancel`)).body.status).toBe('cancelled');
     expect((await alice.post(`/api/lectures/${lecture._id}/retry`)).status).toBe(202);
